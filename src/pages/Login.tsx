@@ -35,9 +35,7 @@ export default function Login() {
       <Card className="w-full max-w-md p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <img src="/digiton-logo.png" alt="Digiton Technologies" className="h-12 w-auto max-w-[220px] object-contain" />
-          <h1 className="mt-5 text-xl font-bold text-[#172033]">Institute Pro</h1>
-          <p className="mt-1 text-sm text-[#667085]">by Digiton Technologies</p>
-          <p className="mt-2 text-sm text-[#667085]">Sign in to your account to continue</p>
+          <p className="mt-4 text-sm text-[#667085]">Sign in to your account to continue</p>
         </div>
 
         <form onSubmit={submit} className="space-y-4">
@@ -52,7 +50,7 @@ export default function Login() {
               type="email"
               required
               autoComplete="email"
-              placeholder="admin@institutepro.local"
+              placeholder="admin@digitontechnologies.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
