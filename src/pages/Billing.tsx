@@ -248,6 +248,7 @@ export default function Billing() {
       title="Billing & Invoices" subtitle="Create and manage student invoices" entity="Invoice" idPrefix="INV"
       initial={[]} searchKeys={['student', 'id', 'description']} defaults={{ issueDate: today(), tax: 18, status: 'Pending' }}
       apiPath="/invoices"
+      hideAdd
       filters={[{ key: 'status', label: 'Status', options: ['Paid', 'Pending', 'Overdue'] }]}
       columns={[
         { key: 'id', header: 'Invoice' }, { key: 'student', header: 'Student' }, { key: 'description', header: 'Description' },

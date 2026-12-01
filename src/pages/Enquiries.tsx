@@ -150,6 +150,7 @@ export default function Enquiries() {
         searchKeys={['name', 'id', 'phone', 'email', 'course']}
         defaults={{ date: today(), status: 'New', source: 'Website' }}
         apiPath="/enquiries"
+        hideAdd
         headerExtra={
           <div className="flex items-center gap-2">
             <Button

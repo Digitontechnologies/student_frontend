@@ -24,7 +24,7 @@ type Row = Record<string, any> & { id: string }
 export function CrudPage<T extends Row>({
   title, subtitle, entity, idPrefix, initial, columns, fields, filters, searchKeys,
   stats, headerExtra, rowActions, viewRender, defaults, onSaved, apiPath,
-  onOpenNew, onFormChange, onEditClick, onAddClick,
+  onOpenNew, onFormChange, onEditClick, onAddClick, hideAdd,
 }: {
   title: string
   subtitle: string
@@ -51,6 +51,8 @@ export function CrudPage<T extends Row>({
   onEditClick?: (row: T, helpers: { refetch: () => void }) => void
   /** Optional custom handler when clicking Add button (replaces default Add modal) */
   onAddClick?: (helpers: { rows: T[]; refetch: () => void }) => void
+  /** Hide the default "+ Add" button in the page header */
+  hideAdd?: boolean
 }) {
   const toast = useToast()
 
@@ -188,7 +190,7 @@ export function CrudPage<T extends Row>({
       <PageHeader
         title={title}
         subtitle={subtitle}
-        actions={<>{headerExtra}<Button icon={<Plus size={16} />} onClick={() => (onAddClick ? onAddClick({ rows, refetch: () => apiHook?.refetch() }) : openNew())}>Add {entity}</Button></>}
+        actions={<>{headerExtra}{!hideAdd && <Button icon={<Plus size={16} />} onClick={() => (onAddClick ? onAddClick({ rows, refetch: () => apiHook?.refetch() }) : openNew())}>Add {entity}</Button>}</>}
       />
       {stats && <div className="mb-6">{stats(rows)}</div>}
       <DataTable
