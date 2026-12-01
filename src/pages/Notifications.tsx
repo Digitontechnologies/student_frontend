@@ -6,6 +6,7 @@ import { Button } from '../components/ui/Button'
 import type { NotificationItem } from '../data/mock'
 import { cn } from '../lib/utils'
 import { api } from '../lib/api'
+import { subscribeRealtime } from '../lib/realtime'
 
 const icons = { fee: Wallet, enquiry: Megaphone, exam: ClipboardCheck, system: Bell }
 
@@ -15,20 +16,35 @@ export default function Notifications() {
   const [tab, setTab] = useState<'all' | 'unread'>('all')
 
   useEffect(() => {
-    api.get<NotificationItem[]>('/notifications')
-      .then(setItems)
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false))
+    const load = () => {
+      api.get<NotificationItem[]>('/notifications')
+        .then(setItems)
+        .catch(() => setItems([]))
+        .finally(() => setLoading(false))
+    }
+    load()
+    const unsubNew = subscribeRealtime('notification_created', load)
+    const unsubRead = subscribeRealtime('notification_read', load)
+    return () => {
+      unsubNew()
+      unsubRead()
+    }
   }, [])
 
-  const markRead = (id: string) => {
-    setItems(items.map((n) => (n.id === id ? { ...n, read: true } : n)))
-    api.put(`/notifications/${id}/read`, {}).catch(() => {})
+  const markRead = async (id: string) => {
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
+    try {
+      await api.put(`/notifications/${id}/read`, {})
+      window.dispatchEvent(new Event('notifications:changed'))
+    } catch { /* ignore */ }
   }
 
-  const markAllRead = () => {
-    setItems(items.map((n) => ({ ...n, read: true })))
-    api.put('/notifications/mark-all-read', {}).catch(() => {})
+  const markAllRead = async () => {
+    setItems((prev) => prev.map((n) => ({ ...n, read: true })))
+    try {
+      await api.put('/notifications/mark-all-read', {})
+      window.dispatchEvent(new Event('notifications:changed'))
+    } catch { /* ignore */ }
   }
 
   const list = items.filter((n) => tab === 'all' || !n.read)

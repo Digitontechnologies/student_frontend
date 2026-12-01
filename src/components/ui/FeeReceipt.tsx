@@ -260,19 +260,12 @@ export function FeeReceipt({ receiptOrPaymentId }: { receiptOrPaymentId: string 
           </ol>
         </div>
 
-        {/* 5. Receipt Footer & Authorized Signature */}
-        <div className="mt-4 flex items-end justify-between gap-6 border-t border-[#E7EAF0] pt-4">
-          <div className="max-w-sm">
-            <p className="text-xs font-semibold text-[#172033]">Thank you for your payment!</p>
-            <p className="mt-0.5 text-[11px] leading-snug text-[#667085]">
-              This is an official computer-generated fee receipt issued by Digiton Technologies.
-            </p>
-          </div>
-          <div className="shrink-0 text-right">
-            <div className="mb-1.5 h-8 w-44 border-b border-dashed border-[#667085]/60" />
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#172033]">Authorized Signature</p>
-            <p className="text-[10px] text-[#667085]">Digiton Technologies</p>
-          </div>
+        {/* 5. Receipt Footer */}
+        <div className="mt-4 border-t border-[#E7EAF0] pt-4 text-center sm:text-left">
+          <p className="text-xs font-semibold text-[#172033]">Thank you for your payment!</p>
+          <p className="mt-0.5 text-[11px] leading-snug text-[#667085]">
+            This is a computer-generated receipt and does not require a physical signature.
+          </p>
         </div>
       </div>
     </div>

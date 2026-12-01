@@ -5,6 +5,7 @@ import { Avatar } from '../ui/Avatar'
 import { allNav } from '../../config/nav'
 import { useAuth } from '../../context/AuthContext'
 import { api } from '../../lib/api'
+import { subscribeRealtime } from '../../lib/realtime'
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const [q, setQ] = useState('')
@@ -13,9 +14,26 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const { user, logout } = useAuth()
 
   useEffect(() => {
-    api.get<{ read: boolean }[]>('/notifications')
-      .then((list) => setUnread(list.filter((n) => !n.read).length))
-      .catch(() => {})
+    const refreshUnread = () => {
+      api.get<{ read: boolean }[]>('/notifications')
+        .then((list) => setUnread(list.filter((n) => !n.read).length))
+        .catch(() => {})
+    }
+    refreshUnread()
+
+    const unsubNew = subscribeRealtime('notification_created', refreshUnread)
+    const unsubRead = subscribeRealtime('notification_read', refreshUnread)
+    window.addEventListener('notifications:changed', refreshUnread)
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === 'visible') refreshUnread()
+    }, 30000)
+
+    return () => {
+      unsubNew()
+      unsubRead()
+      window.removeEventListener('notifications:changed', refreshUnread)
+      window.clearInterval(poll)
+    }
   }, [])
 
   const go = (e: React.FormEvent) => {
