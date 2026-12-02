@@ -108,7 +108,12 @@ export function useStudents(programType?: 'TRAINING' | 'PLACEMENT') {
 
   const updateStudent = useCallback(async (
     id: string,
-    v: StudentFormValues & {
+    v: Omit<StudentFormValues, 'totalFees' | 'discount' | 'initialPayment' | 'paymentMethod' | 'assignedTrainerId' | 'photo'> & {
+      totalFees: string | number
+      discount: string | number
+      initialPayment?: string
+      paymentMethod?: StudentFormValues['paymentMethod']
+      photo?: string
       placementRole?: string
       placementStatus?: string
       assignedTrainer?: string
@@ -141,7 +146,15 @@ export function useStudents(programType?: 'TRAINING' | 'PLACEMENT') {
       assignedTrainerId: parsedTrainerId,
       trainingStatus: v.trainingStatus,
     })
-    const fields = formToStudentFields(v)
+    const fields = formToStudentFields({
+      ...v,
+      totalFees: String(v.totalFees),
+      discount: String(v.discount),
+      initialPayment: v.initialPayment ?? '0',
+      paymentMethod: v.paymentMethod ?? 'Cash',
+      photo: v.photo ?? '',
+      assignedTrainerId: parsedTrainerId ? String(parsedTrainerId) : '',
+    })
     setStudents((prev) =>
       prev.map((s) =>
         s.id === id

@@ -61,11 +61,6 @@ type BookedInterviewInfo = {
   time: string
 }
 
-type DefaultTiming = {
-  label: string
-  isBooked: boolean
-}
-
 export default function PublicInterview() {
   const [form, setForm] = useState({
     phone: '',
