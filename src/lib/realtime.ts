@@ -25,7 +25,7 @@ function ensureConnection() {
   const es = new EventSource(url)
   source = es
 
-  const events = ['enquiry_created', 'enquiry_updated', 'student_created', 'fee_updated', 'notification_created', 'notification_read']
+  const events = ['enquiry_created', 'enquiry_updated', 'student_created', 'fee_updated', 'interview_created', 'notification_created', 'notification_read']
   for (const evt of events) {
     es.addEventListener(evt, (e: MessageEvent) => {
       let data: any = {}

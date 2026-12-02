@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
 const base =
@@ -16,9 +17,12 @@ export function Field({ label, children, hint, error }: { label: string; childre
 
 export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cn(base, p.className)} />
 export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea rows={3} {...p} className={cn(base, p.className)} />
-export const Select = ({ options, placeholder, ...p }: SelectHTMLAttributes<HTMLSelectElement> & { options: string[]; placeholder?: string }) => (
-  <select {...p} className={cn(base, p.className)}>
-    {placeholder && <option value="">{placeholder}</option>}
-    {options.map((o) => <option key={o} value={o}>{o}</option>)}
-  </select>
+export const Select = ({ options, placeholder, className, ...p }: SelectHTMLAttributes<HTMLSelectElement> & { options: string[]; placeholder?: string }) => (
+  <div className={cn('relative', className)}>
+    <select {...p} className={cn(base, 'appearance-none pr-9 cursor-pointer')}>
+      {placeholder && <option value="">{placeholder}</option>}
+      {options.map((o) => <option key={o} value={o}>{o}</option>)}
+    </select>
+    <ChevronDown size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+  </div>
 )

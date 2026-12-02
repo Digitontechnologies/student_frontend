@@ -1,7 +1,7 @@
 import {
-  Award, Bell, BookOpen, CalendarCheck, ClipboardCheck, CreditCard, FileText, GraduationCap, Layers,
-  LayoutDashboard, Megaphone, Receipt, Settings, UserCheck, UserCog, Users, Wallet, BarChart3,
-  type LucideIcon,
+  Award, Bell, BookOpen, Briefcase, CalendarCheck, ClipboardCheck, CreditCard, FileSpreadsheet,
+  FileText, GraduationCap, Layers, LayoutDashboard, Megaphone, PieChart, Receipt, Settings,
+  UserCheck, UserCog, Users, Wallet, BarChart3, type LucideIcon,
 } from 'lucide-react'
 
 export type NavItem = { to: string; label: string; icon: LucideIcon }
@@ -9,9 +9,25 @@ export type NavItem = { to: string; label: string; icon: LucideIcon }
 export const navGroups: { title: string; items: NavItem[] }[] = [
   { title: 'Overview', items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard }] },
   {
+    title: 'Training Management',
+    items: [
+      { to: '/students', label: 'Training Students', icon: GraduationCap },
+      { to: '/training-students/all', label: 'View All Students', icon: Users },
+      { to: '/training-reports', label: 'Training Reports', icon: PieChart },
+    ],
+  },
+  {
+    title: 'Placement Management',
+    items: [
+      { to: '/placement-students', label: 'Placement Students', icon: Briefcase },
+      { to: '/placement-students/all', label: 'View All Students', icon: Users },
+      { to: '/interviews', label: 'Interview Management', icon: FileSpreadsheet },
+      { to: '/placement-reports', label: 'Placement Reports', icon: BarChart3 },
+    ],
+  },
+  {
     title: 'Academics',
     items: [
-      { to: '/students', label: 'Students', icon: GraduationCap },
       { to: '/staff', label: 'Staff', icon: UserCog },
       { to: '/courses', label: 'Courses', icon: BookOpen },
       { to: '/batches', label: 'Batches', icon: Layers },

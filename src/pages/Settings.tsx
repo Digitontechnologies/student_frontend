@@ -118,7 +118,7 @@ export default function Settings() {
             <form onSubmit={saveInstituteSettings} className="grid gap-4 sm:grid-cols-2">
               <Field label="Institute name"><Input defaultValue="Digiton Technologies" /></Field>
               <Field label="Branch name"><Input value={branchName} onChange={(e) => setBranchName(e.target.value)} placeholder="Main Branch" /></Field>
-              <Field label="Email"><Input type="email" defaultValue="info@digitontechnologies.com" /></Field>
+              <Field label="Email"><Input type="email" defaultValue="admin@digitontechnologies.com" /></Field>
               <Field label="Phone"><Input defaultValue="+91 80000 00000" /></Field>
               <Field label="Currency"><Select options={['INR (₹)', 'USD ($)', 'EUR (€)']} defaultValue="INR (₹)" /></Field>
               <Field label="Academic year"><Select options={['2025–26', '2026–27']} defaultValue="2026–27" /></Field>

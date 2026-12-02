@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Bell, CheckCheck, ClipboardCheck, Loader2, Megaphone, Wallet } from 'lucide-react'
+import { Bell, CheckCheck, ClipboardCheck, Loader2, Megaphone, Trash2, Wallet } from 'lucide-react'
 import { Card } from '../components/ui/Card'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Button } from '../components/ui/Button'
@@ -25,9 +25,11 @@ export default function Notifications() {
     load()
     const unsubNew = subscribeRealtime('notification_created', load)
     const unsubRead = subscribeRealtime('notification_read', load)
+    const unsubDel = subscribeRealtime('notification_deleted', load)
     return () => {
       unsubNew()
       unsubRead()
+      unsubDel()
     }
   }, [])
 
@@ -47,6 +49,22 @@ export default function Notifications() {
     } catch { /* ignore */ }
   }
 
+  const deleteOne = async (id: string) => {
+    setItems((prev) => prev.filter((n) => n.id !== id))
+    try {
+      await api.del(`/notifications/${encodeURIComponent(id)}`)
+      window.dispatchEvent(new Event('notifications:changed'))
+    } catch { /* ignore */ }
+  }
+
+  const clearAll = async () => {
+    setItems([])
+    try {
+      await api.del('/notifications/clear-all')
+      window.dispatchEvent(new Event('notifications:changed'))
+    } catch { /* ignore */ }
+  }
+
   const list = items.filter((n) => tab === 'all' || !n.read)
 
   if (loading) {
@@ -61,7 +79,12 @@ export default function Notifications() {
   return (
     <>
       <PageHeader title="Notifications" subtitle="Stay on top of what matters"
-        actions={<Button variant="secondary" icon={<CheckCheck size={16} />} onClick={markAllRead}>Mark all read</Button>} />
+        actions={
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" icon={<CheckCheck size={16} />} onClick={markAllRead} disabled={items.length === 0}>Mark all read</Button>
+            <Button variant="danger" icon={<Trash2 size={16} />} onClick={clearAll} disabled={items.length === 0}>Clear all</Button>
+          </div>
+        } />
       <div className="mb-4 flex gap-2">
         {(['all', 'unread'] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={cn('rounded-xl px-4 py-2 text-sm font-medium capitalize cursor-pointer', tab === t ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200')}>{t}</button>
@@ -79,7 +102,19 @@ export default function Notifications() {
                   <p className="text-sm text-slate-600">{n.body}</p>
                   <p className="mt-1 text-xs text-slate-400">{n.time}</p>
                 </div>
-                {!n.read && <Button size="sm" variant="ghost" onClick={() => markRead(n.id)}>Mark read</Button>}
+                <div className="flex shrink-0 items-center gap-1">
+                  {!n.read && <Button size="sm" variant="ghost" onClick={() => markRead(n.id)}>Mark read</Button>}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label="Delete notification"
+                    title="Delete notification"
+                    className="text-rose-600 hover:bg-rose-50"
+                    onClick={() => deleteOne(n.id)}
+                  >
+                    <Trash2 size={15} />
+                  </Button>
+                </div>
               </li>
             )
           })}

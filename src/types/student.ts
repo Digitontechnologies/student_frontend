@@ -37,6 +37,22 @@ export interface Student {
   paid?: number
   remainingFees?: number
   status: StudentStatus
+  purpose?: 'TRAINING' | 'PLACEMENT'
+  programType?: 'TRAINING' | 'PLACEMENT'
+  placementTargetRole?: string
+  leadId?: string | null
+  qualification?: string
+  department?: string
+  institution?: string
+  yearOfPassing?: string
+  percentage?: string
+  experienceYears?: string
+  companyName?: string
+  assignedTrainer?: string
+  assignedTrainerId?: number | null
+  trainingStatus?: string
+  placementRole?: string
+  placementStatus?: string
   photo?: string
   payments: Payment[]
   attendance: AttendanceRecord[]
@@ -62,6 +78,8 @@ export interface StudentFormValues {
   paymentMethod: PaymentMethod
   status: StudentStatus
   photo: string
+  assignedTrainerId?: string
+  assignedTrainer?: string
 }
 
 export type FormErrors = Partial<Record<keyof StudentFormValues, string>>

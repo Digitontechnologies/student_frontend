@@ -4,20 +4,23 @@ import { api } from '../lib/api'
 import type { Payment, Student, StudentFormValues } from '../types/student'
 
 /** Student state backed directly by the Neon PostgreSQL API. */
-export function useStudents() {
+export function useStudents(programType?: 'TRAINING' | 'PLACEMENT') {
   const [students, setStudents] = useState<Student[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
+  const fetchStudents = useCallback(() => {
     setLoading(true)
-    api.get<any[]>('/students')
+    const qs = programType ? `?programType=${encodeURIComponent(programType)}` : ''
+    api.get<any[]>(`/students${qs}`)
       .then(async (rows) => {
         const enriched: Student[] = await Promise.all(
           rows.map(async (s) => {
             let payments: Payment[] = []
             let attendance: { date: string; status: string }[] = []
             try { payments = await api.get<Payment[]>(`/students/${s.id}/payments`) } catch { /* empty */ }
-            try { attendance = await api.get<{ date: string; status: string }[]>(`/students/${s.id}/attendance`) } catch { /* empty */ }
+            if ((s.programType || s.purpose || 'TRAINING') === 'TRAINING') {
+              try { attendance = await api.get<{ date: string; status: string }[]>(`/students/${s.id}/attendance`) } catch { /* empty */ }
+            }
             return {
               id: s.id,
               name: s.name,
@@ -34,7 +37,25 @@ export function useStudents() {
               admissionDate: s.admissionDate || '',
               totalFees: Number(s.totalFees || 0),
               discount: Number(s.discount || 0),
+              paid: Number(s.paid || 0),
+              remainingFees: Number(s.remainingFees ?? 0),
               status: s.status || 'Active',
+              purpose: s.purpose || s.programType || 'TRAINING',
+              programType: s.programType || s.purpose || 'TRAINING',
+              qualification: s.qualification || '',
+              department: s.department || '',
+              institution: s.institution || '',
+              yearOfPassing: s.yearOfPassing || '',
+              percentage: s.percentage || '',
+              experienceYears: s.experienceYears || '',
+              companyName: s.companyName || '',
+              assignedTrainer: s.assignedTrainer || '',
+              assignedTrainerId: s.assignedTrainerId ?? null,
+              trainingStatus: s.trainingStatus || 'Ongoing',
+              placementRole: s.placementTargetRole || s.placementRole || '',
+              placementTargetRole: s.placementTargetRole || s.placementRole || '',
+              placementStatus: s.placementStatus || 'In Progress',
+              leadId: s.leadId || null,
               photo: s.photo,
               payments,
               attendance: attendance.map((a) => ({ date: a.date, status: a.status as any })),
@@ -45,7 +66,9 @@ export function useStudents() {
       })
       .catch(() => setStudents([]))
       .finally(() => setLoading(false))
-  }, [])
+  }, [programType])
+
+  useEffect(() => { fetchStudents() }, [fetchStudents])
 
   const addStudent = useCallback(async (v: StudentFormValues): Promise<Student> => {
     const initial = Number(v.initialPayment || 0)
@@ -83,7 +106,19 @@ export function useStudents() {
     return student
   }, [])
 
-  const updateStudent = useCallback(async (id: string, v: StudentFormValues) => {
+  const updateStudent = useCallback(async (
+    id: string,
+    v: StudentFormValues & {
+      placementRole?: string
+      placementStatus?: string
+      assignedTrainer?: string
+      assignedTrainerId?: number | string | null
+      trainingStatus?: string
+    },
+  ) => {
+    const parsedTrainerId = v.assignedTrainerId !== undefined
+      ? (v.assignedTrainerId ? Number(v.assignedTrainerId) : null)
+      : undefined
     await api.put(`/students/${encodeURIComponent(id)}`, {
       name: v.name.trim(),
       dob: v.dob,
@@ -100,9 +135,30 @@ export function useStudents() {
       discount: Number(v.discount || 0),
       status: v.status,
       photo: v.photo || undefined,
+      placementRole: v.placementRole,
+      placementStatus: v.placementStatus,
+      assignedTrainer: v.assignedTrainer,
+      assignedTrainerId: parsedTrainerId,
+      trainingStatus: v.trainingStatus,
     })
     const fields = formToStudentFields(v)
-    setStudents((prev) => prev.map((s) => (s.id === id ? { ...s, ...fields } : s)))
+    setStudents((prev) =>
+      prev.map((s) =>
+        s.id === id
+          ? {
+              ...s,
+              ...fields,
+              ...(v.placementRole !== undefined
+                ? { placementRole: v.placementRole, placementTargetRole: v.placementRole }
+                : {}),
+              ...(v.placementStatus !== undefined ? { placementStatus: v.placementStatus } : {}),
+              ...(v.assignedTrainer !== undefined ? { assignedTrainer: v.assignedTrainer } : {}),
+              ...(parsedTrainerId !== undefined ? { assignedTrainerId: parsedTrainerId } : {}),
+              ...(v.trainingStatus !== undefined ? { trainingStatus: v.trainingStatus } : {}),
+            }
+          : s,
+      ),
+    )
   }, [])
 
   const deleteStudent = useCallback(async (id: string) => {
@@ -121,5 +177,5 @@ export function useStudents() {
     setStudents((prev) => prev.map((s) => (s.id === id ? { ...s, payments: [...s.payments, payment] } : s)))
   }, [])
 
-  return { students, loading, addStudent, updateStudent, deleteStudent, addPayment }
+  return { students, loading, refetch: fetchStudents, addStudent, updateStudent, deleteStudent, addPayment }
 }

@@ -1,9 +1,10 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { navGroups } from '../../config/nav'
 import { cn } from '../../lib/utils'
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { pathname } = useLocation()
   return (
     <>
       {open && <div className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" onClick={onClose} />}
@@ -25,7 +26,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
                 <NavLink
                   key={to}
                   to={to}
-                  end={to === '/'}
+                  end={to === '/' || (to === '/placement-students' && pathname === '/placement-students/all')}
                   onClick={onClose}
                   className={({ isActive }) =>
                     cn(

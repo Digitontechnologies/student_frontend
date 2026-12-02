@@ -51,6 +51,7 @@ export default function StudentProfile() {
     )
   }
 
+  const isPlacement = (s.programType || s.purpose) === 'PLACEMENT'
   const paid = calcPaid(s)
   const pending = calcPending(s)
   const att = attendanceSummary(s.attendance)
@@ -62,9 +63,9 @@ export default function StudentProfile() {
 
   return (
     <>
-      <Link to="/students" className="no-print mb-4 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-700"><ArrowLeft size={15} /> Students</Link>
+      <Link to={isPlacement ? '/placement-students' : '/students'} className="no-print mb-4 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-700"><ArrowLeft size={15} /> {isPlacement ? 'Placement Students' : 'Students'}</Link>
       <PageHeader
-        title="Student Profile" subtitle={`${s.id} · ${s.course}`}
+        title="Student Profile" subtitle={`${s.id} · ${isPlacement ? `Placement · ${s.placementTargetRole || s.placementRole || '—'}` : s.course}`}
         actions={<>
           <Button variant="secondary" icon={<Pencil size={16} />} onClick={() => setModal('edit')}>Edit</Button>
           <Button variant="secondary" icon={<CreditCard size={16} />} disabled={pending === 0} onClick={() => setModal('pay')}>Record payment</Button>
@@ -76,10 +77,18 @@ export default function StudentProfile() {
         <Avatar name={s.name} size={88} src={s.photo} />
         <div className="text-center sm:text-left">
           <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-            <h2 className="text-xl font-bold text-slate-900">{s.name}</h2><Badge>{s.status}</Badge>
+            <h2 className="text-xl font-bold text-slate-900">{s.name}</h2>
+            <Badge tone={isPlacement && s.placementStatus === 'Placed' ? 'green' : undefined}>
+              {isPlacement && s.placementStatus === 'Placed' ? 'Placed' : s.status}
+            </Badge>
+            <Badge tone={isPlacement ? 'purple' : 'green'}>{isPlacement ? 'Placement' : 'Training'}</Badge>
           </div>
           <p className="mt-1 text-sm text-slate-500">{s.email} · {s.phone}</p>
-          <p className="text-sm text-slate-500">{s.course} · {s.batch} · Admitted {fmtDate(s.admissionDate)}</p>
+          <p className="text-sm text-slate-500">
+            {isPlacement
+              ? `Target Role: ${s.placementTargetRole || s.placementRole || '—'} · ${s.placementStatus || 'In Progress'}`
+              : `${s.course} · ${s.batch}`} · Admitted {fmtDate(s.admissionDate)}
+          </p>
         </div>
       </Card>
 
@@ -92,11 +101,25 @@ export default function StudentProfile() {
           ]} /></div>
         </Card>
         <Card>
-          <CardHeader title="Course details" />
-          <div className="p-5"><Detail items={[
-            ['Course', s.course], ['Duration', course?.duration ?? '—'], ['Instructor', course?.instructor ?? '—'],
-            ['Batch', s.batch], ['Timing', batch?.timing ?? '—'], ['Admission date', fmtDate(s.admissionDate)],
-          ]} /></div>
+          <CardHeader title={isPlacement ? 'Placement details' : 'Course details'} />
+          <div className="p-5"><Detail items={
+            isPlacement
+              ? [
+                  ['Target Job Role', s.placementTargetRole || s.placementRole || '—'],
+                  ['Placement Status', s.placementStatus || 'In Progress'],
+                  ['Assigned Trainer', s.assignedTrainer || '—'],
+                  ['Qualification', s.qualification || '—'],
+                  ['Experience', s.experienceYears || '—'],
+                  ['Current Company', s.companyName || '—'],
+                  ['Admission date', fmtDate(s.admissionDate)],
+                  ['Original Lead', s.leadId || '—'],
+                ]
+              : [
+                  ['Course', s.course], ['Duration', course?.duration ?? '—'], ['Instructor', course?.instructor ?? '—'],
+                  ['Batch', s.batch], ['Timing', batch?.timing ?? '—'], ['Admission date', fmtDate(s.admissionDate)],
+                  ['Original Lead', s.leadId || '—'],
+                ]
+          } /></div>
         </Card>
       </div>
 
@@ -139,28 +162,30 @@ export default function StudentProfile() {
         )}
       </Card>
 
-      <Card className="mt-6">
-        <CardHeader title="Attendance history" subtitle={att.total ? `Last ${att.total} class days` : undefined} />
-        {att.total === 0 ? (
-          <p className="p-10 text-center text-sm text-slate-400">No attendance recorded yet</p>
-        ) : (
-          <div className="space-y-5 p-5">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard label="Attendance rate" value={`${att.percent}%`} icon={CalendarCheck} tone="blue" />
-              <StatCard label="Present" value={att.present} icon={UserCheck} tone="green" />
-              <StatCard label="Absent" value={att.absent} icon={UserX} tone="rose" />
-              <StatCard label="Late / Leave" value={att.late + att.leave} icon={Clock} tone="amber" />
+      {!isPlacement && (
+        <Card className="mt-6">
+          <CardHeader title="Attendance history" subtitle={att.total ? `Last ${att.total} class days` : undefined} />
+          {att.total === 0 ? (
+            <p className="p-10 text-center text-sm text-slate-400">No attendance recorded yet</p>
+          ) : (
+            <div className="space-y-5 p-5">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard label="Attendance rate" value={`${att.percent}%`} icon={CalendarCheck} tone="blue" />
+                <StatCard label="Present" value={att.present} icon={UserCheck} tone="green" />
+                <StatCard label="Absent" value={att.absent} icon={UserX} tone="rose" />
+                <StatCard label="Late / Leave" value={att.late + att.leave} icon={Clock} tone="amber" />
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+                {records.map((r) => (
+                  <div key={r.date} className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-2 text-xs">
+                    <span className="text-slate-600">{fmtDate(r.date).slice(0, 6)}</span><Badge>{r.status}</Badge>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">
-              {records.map((r) => (
-                <div key={r.date} className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-2 text-xs">
-                  <span className="text-slate-600">{fmtDate(r.date).slice(0, 6)}</span><Badge>{r.status}</Badge>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </Card>
+          )}
+        </Card>
+      )}
 
       <Modal open={modal === 'edit'} onClose={() => setModal(null)} wide title={`Edit ${s.name}`}>
         <StudentForm
@@ -202,7 +227,7 @@ export default function StudentProfile() {
               try {
                 await deleteStudent(s.id)
                 toast('Student deleted')
-                navigate('/students')
+                navigate(isPlacement ? '/placement-students' : '/students')
               } catch (err: any) {
                 toast(err.message || 'Could not delete student')
               }

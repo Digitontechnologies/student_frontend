@@ -11,6 +11,7 @@ export type ReceiptDetail = {
   paymentId: string
   paymentDate: string
   branchName: string
+  programType?: 'TRAINING' | 'PLACEMENT'
   studentName: string
   studentId: string
   courseName: string
@@ -126,6 +127,7 @@ export function FeeReceipt({ receiptOrPaymentId }: { receiptOrPaymentId: string 
   }
 
   const terms = data.termsAndConditions?.length ? data.termsAndConditions : DEFAULT_TERMS
+  const isPlacement = data.programType === 'PLACEMENT'
 
   const receiptBody = (
     <div
@@ -166,51 +168,71 @@ export function FeeReceipt({ receiptOrPaymentId }: { receiptOrPaymentId: string 
             <div className="divide-y divide-[#E7EAF0]/70">
               <InfoRow label="Student Name" value={data.studentName} />
               <InfoRow label="Student ID" value={data.studentId} />
-              <InfoRow label="Course Name" value={data.courseName} />
-              <InfoRow label="Batch Name" value={data.batchName} />
+              {isPlacement ? (
+                <>
+                  <InfoRow label="Program" value="Training & Placement" />
+                  <InfoRow label="Target Role" value={data.courseName} />
+                </>
+              ) : (
+                <>
+                  <InfoRow label="Course Name" value={data.courseName} />
+                  <InfoRow label="Batch Name" value={data.batchName} />
+                </>
+              )}
             </div>
           </div>
         </div>
 
-        {/* 3. Fee Summary */}
+        {/* 3. Fee / Payment Summary */}
         <div className="mt-4 overflow-hidden rounded-xl border border-[#E7EAF0]">
           <div className="border-b border-[#E7EAF0] bg-[#F6F8FC] px-4 py-2.5">
             <div className="flex items-center gap-2">
               <span className="h-3.5 w-1 rounded-full bg-[#00BF63]" />
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#172033]">Fee Summary</h3>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#172033]">
+                {isPlacement ? 'Payment Summary' : 'Fee Summary'}
+              </h3>
             </div>
           </div>
           <div className="divide-y divide-[#E7EAF0] text-[13px]">
-            <div className="flex items-center justify-between px-4 py-2">
-              <span className="font-medium text-[#667085]">Total Course Fee</span>
-              <span className="font-semibold tabular-nums text-[#172033]">{money(data.totalCourseFee)}</span>
-            </div>
-            <div className="flex items-center justify-between px-4 py-2">
-              <span className="font-medium text-[#667085]">Previous Paid Amount</span>
-              <span className="font-semibold tabular-nums text-[#172033]">{money(data.previousPaidAmount)}</span>
-            </div>
-            <div className="flex items-center justify-between border-l-4 border-l-[#00BF63] bg-[#E8F8F0] px-4 py-2.5">
-              <span className="text-sm font-bold text-[#00A956]">Current Payment Amount</span>
-              <span className="text-base font-bold tabular-nums text-[#00A956]">{money(data.currentPaymentAmount)}</span>
-            </div>
-            <div className="flex items-center justify-between px-4 py-2">
-              <span className="font-medium text-[#667085]">Total Paid Till Date</span>
-              <span className="font-bold tabular-nums text-[#172033]">{money(data.totalPaidTillDate)}</span>
-            </div>
-            <div
-              className={`flex items-center justify-between px-4 py-2.5 ${
-                data.remainingPendingBalance > 0 ? 'bg-rose-50/70' : 'bg-[#E8F8F0]/40'
-              }`}
-            >
-              <span className="font-bold text-[#172033]">Remaining Pending Balance</span>
-              <span
-                className={`text-sm font-bold tabular-nums ${
-                  data.remainingPendingBalance > 0 ? 'text-rose-600' : 'text-[#00A956]'
-                }`}
-              >
-                {data.remainingPendingBalance > 0 ? money(data.remainingPendingBalance) : `${money(0)} (Cleared)`}
-              </span>
-            </div>
+            {isPlacement ? (
+              <div className="flex items-center justify-between border-l-4 border-l-[#00BF63] bg-[#E8F8F0] px-4 py-3">
+                <span className="text-sm font-bold text-[#00A956]">Paid Amount</span>
+                <span className="text-base font-bold tabular-nums text-[#00A956]">{money(data.currentPaymentAmount)}</span>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between px-4 py-2">
+                  <span className="font-medium text-[#667085]">Total Course Fee</span>
+                  <span className="font-semibold tabular-nums text-[#172033]">{money(data.totalCourseFee)}</span>
+                </div>
+                <div className="flex items-center justify-between px-4 py-2">
+                  <span className="font-medium text-[#667085]">Previous Paid Amount</span>
+                  <span className="font-semibold tabular-nums text-[#172033]">{money(data.previousPaidAmount)}</span>
+                </div>
+                <div className="flex items-center justify-between border-l-4 border-l-[#00BF63] bg-[#E8F8F0] px-4 py-2.5">
+                  <span className="text-sm font-bold text-[#00A956]">Current Payment Amount</span>
+                  <span className="text-base font-bold tabular-nums text-[#00A956]">{money(data.currentPaymentAmount)}</span>
+                </div>
+                <div className="flex items-center justify-between px-4 py-2">
+                  <span className="font-medium text-[#667085]">Total Paid Till Date</span>
+                  <span className="font-bold tabular-nums text-[#172033]">{money(data.totalPaidTillDate)}</span>
+                </div>
+                <div
+                  className={`flex items-center justify-between px-4 py-2.5 ${
+                    data.remainingPendingBalance > 0 ? 'bg-rose-50/70' : 'bg-[#E8F8F0]/40'
+                  }`}
+                >
+                  <span className="font-bold text-[#172033]">Remaining Pending Balance</span>
+                  <span
+                    className={`text-sm font-bold tabular-nums ${
+                      data.remainingPendingBalance > 0 ? 'text-rose-600' : 'text-[#00A956]'
+                    }`}
+                  >
+                    {data.remainingPendingBalance > 0 ? money(data.remainingPendingBalance) : `${money(0)} (Cleared)`}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         </div>
 

@@ -122,6 +122,7 @@ export default function PublicRegister() {
     percentage: '',
     purpose: 'Training',
     course: '',
+    placementTargetRole: '',
     currentStatus: '',
     experienceYears: '',
     companyName: '',
@@ -139,7 +140,7 @@ export default function PublicRegister() {
         setCourses(names)
         if (names.length > 0) setForm((f) => ({ ...f, course: f.course || names[0] }))
       })
-      .catch(() => {})
+      .catch(() => { })
   }, [])
 
   const set = (k: keyof typeof form, v: string | boolean) => {
@@ -177,7 +178,11 @@ export default function PublicRegister() {
       if (!form.qualification.trim()) e.qualification = 'Qualification is required'
     } else if (targetStep === 3) {
       if (!form.purpose) e.purpose = 'Select a purpose'
-      if (!form.course.trim()) e.course = 'Select a course or area of interest'
+      if (form.purpose === 'Placement') {
+        if (!form.placementTargetRole.trim()) e.placementTargetRole = 'Please enter your placement requirement / target job role'
+      } else {
+        if (!form.course.trim()) e.course = 'Select a course or area of interest'
+      }
       if (!form.currentStatus) e.currentStatus = 'Select your current status'
     } else if (targetStep === 4) {
       if (!form.declarationAccepted) e.declarationAccepted = 'Please accept the declaration to submit'
@@ -206,10 +211,15 @@ export default function PublicRegister() {
 
     setSubmitting(true)
     try {
+      const payload = {
+        ...form,
+        course: form.purpose === 'Placement' ? '' : form.course,
+        placementTargetRole: form.purpose === 'Placement' ? form.placementTargetRole.trim() : '',
+      }
       const res = await fetch(`${API_BASE}/public/enquiries`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -504,16 +514,41 @@ export default function PublicRegister() {
                   <div className="sm:col-span-2">
                     <OptionCards
                       label="Purpose" required options={PURPOSES} value={form.purpose}
-                      onChange={(v) => set('purpose', v)} cols="grid-cols-2" error={errors.purpose}
+                      onChange={(v) => {
+                        setForm((f) => ({
+                          ...f,
+                          purpose: v,
+                          course: v === 'Placement' ? '' : f.course || courses[0] || '',
+                          placementTargetRole: v === 'Placement' ? f.placementTargetRole : '',
+                        }))
+                        setErrors((er) => ({ ...er, purpose: '', course: '', placementTargetRole: '' }))
+                      }}
+                      cols="grid-cols-2" error={errors.purpose}
                     />
                   </div>
 
                   <div className="sm:col-span-2">
                     <label className="block">
                       <span className="mb-1.5 block text-xs font-semibold text-[#172033]">
-                        Course / Area of Interest <span className="text-rose-500">*</span>
+                        {form.purpose === 'Placement'
+                          ? 'Placement Requirement / Target Job Role'
+                          : 'Course / Area of Interest'}{' '}
+                        <span className="text-rose-500">*</span>
                       </span>
-                      {courses.length > 0 ? (
+                      {form.purpose === 'Placement' ? (
+                        <input
+                          type="text"
+                          placeholder="e.g. Java Full Stack Developer / QA Automation Engineer"
+                          value={form.placementTargetRole}
+                          onChange={(e) => set('placementTargetRole', e.target.value)}
+                          className={cn(
+                            'h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-[#172033] outline-none transition placeholder:text-slate-400',
+                            errors.placementTargetRole
+                              ? 'border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-100'
+                              : 'border-[#E7EAF0] focus:border-[#00BF63] focus:ring-4 focus:ring-[#E8F8F0]',
+                          )}
+                        />
+                      ) : courses.length > 0 ? (
                         <select
                           value={form.course}
                           onChange={(e) => set('course', e.target.value)}
@@ -536,7 +571,11 @@ export default function PublicRegister() {
                           className="h-11 w-full rounded-xl border border-[#E7EAF0] bg-white px-3.5 text-sm text-[#172033] outline-none focus:border-[#00BF63] focus:ring-4 focus:ring-[#E8F8F0]"
                         />
                       )}
-                      {errors.course && <span className="mt-1 block text-xs text-rose-600">{errors.course}</span>}
+                      {(form.purpose === 'Placement' ? errors.placementTargetRole : errors.course) && (
+                        <span className="mt-1 block text-xs text-rose-600">
+                          {form.purpose === 'Placement' ? errors.placementTargetRole : errors.course}
+                        </span>
+                      )}
                     </label>
                   </div>
 

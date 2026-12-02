@@ -4,9 +4,15 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { AppLayout } from './components/layout/AppLayout'
 import Login from './pages/Login'
 import PublicRegister from './pages/PublicRegister'
+import PublicInterview from './pages/PublicInterview'
 import Dashboard from './pages/Dashboard'
 import Students from './pages/Students'
 import StudentProfile from './pages/StudentProfile'
+import PlacementStudents from './pages/PlacementStudents'
+import StudentDirectory from './pages/StudentDirectory'
+import Interviews from './pages/Interviews'
+import TrainingReports from './pages/TrainingReports'
+import PlacementReports from './pages/PlacementReports'
 import Staff from './pages/Staff'
 import Courses from './pages/Courses'
 import Batches from './pages/Batches'
@@ -41,10 +47,18 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<PublicRegister />} />
+        <Route path="/interview-form" element={<PublicInterview />} />
         <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
           <Route index element={<Dashboard />} />
           <Route path="students" element={<Students />} />
           <Route path="students/:id" element={<StudentProfile />} />
+          <Route path="training-students/all" element={<StudentDirectory variant="TRAINING" />} />
+          <Route path="placement-students" element={<PlacementStudents />} />
+          <Route path="placement-students/all" element={<StudentDirectory variant="PLACEMENT" />} />
+          <Route path="placement-students/:id" element={<StudentProfile />} />
+          <Route path="interviews" element={<Interviews />} />
+          <Route path="training-reports" element={<TrainingReports />} />
+          <Route path="placement-reports" element={<PlacementReports />} />
           <Route path="staff" element={<Staff />} />
           <Route path="courses" element={<Courses />} />
           <Route path="batches" element={<Batches />} />

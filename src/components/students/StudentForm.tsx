@@ -24,6 +24,7 @@ export function StudentForm({ student, onSubmit, onCancel }: {
   onCancel: () => void
 }) {
   const isEdit = !!student
+  const isPlacement = (student?.programType || student?.purpose) === 'PLACEMENT'
   const [v, setV] = useState<StudentFormValues>(() => (student ? studentToForm(student) : emptyForm()))
   const [errors, setErrors] = useState<FormErrors>({})
   const [photoError, setPhotoError] = useState('')
@@ -36,6 +37,7 @@ export function StudentForm({ student, onSubmit, onCancel }: {
 
   const courses = useApiList<Course>('/courses')
   const batches = useApiList<Batch>('/batches')
+  const trainers = useApiList<{ _dbId: number; name: string; specialization?: string; status?: string }>('/interviews/trainers')
   const batchOptions = useMemo(() => batches.filter((b) => b.course === v.course).map((b) => b.name), [batches, v.course])
   const courseNames = useMemo(() => courses.map((c) => c.name), [courses])
 
@@ -54,7 +56,7 @@ export function StudentForm({ student, onSubmit, onCancel }: {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    const errs = validateStudent(v, isEdit)
+    const errs = validateStudent(v, isEdit, isPlacement)
     setErrors(errs)
     if (Object.keys(errs).length) {
       document.querySelector('[data-error="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
@@ -98,15 +100,41 @@ export function StudentForm({ student, onSubmit, onCancel }: {
         <Field label="Parent contact *" error={err('parentPhone')}><Input data-error={!!err('parentPhone')} className={ring('parentPhone')} type="tel" value={v.parentPhone} onChange={(e) => set('parentPhone', e.target.value)} /></Field>
       </Section>
 
-      <Section title="Course & admission">
-        <Field label="Course *" error={err('course')}><Select data-error={!!err('course')} className={ring('course')} placeholder="Select course" options={courseNames} value={v.course} onChange={(e) => pickCourse(e.target.value)} /></Field>
-        <Field label="Batch *" error={err('batch')}><Select data-error={!!err('batch')} className={ring('batch')} placeholder={v.course ? 'Select batch' : 'Select a course first'} options={batchOptions} value={v.batch} disabled={!v.course} onChange={(e) => set('batch', e.target.value)} /></Field>
+      <Section title={isPlacement ? 'Placement & admission' : 'Course & admission'}>
+        {!isPlacement && (
+          <>
+            <Field label="Course *" error={err('course')}><Select data-error={!!err('course')} className={ring('course')} placeholder="Select course" options={courseNames} value={v.course} onChange={(e) => pickCourse(e.target.value)} /></Field>
+            <Field label="Batch *" error={err('batch')}><Select data-error={!!err('batch')} className={ring('batch')} placeholder={v.course ? 'Select batch' : 'Select a course first'} options={batchOptions} value={v.batch} disabled={!v.course} onChange={(e) => set('batch', e.target.value)} /></Field>
+          </>
+        )}
+        {isPlacement && (
+          <Field label="Assigned Trainer">
+            <select
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              value={v.assignedTrainerId || ''}
+              onChange={(e) => {
+                const nextId = e.target.value
+                const tr = trainers.find((t) => String(t._dbId) === nextId)
+                setV((p) => ({ ...p, assignedTrainerId: nextId, assignedTrainer: tr?.name || '' }))
+              }}
+            >
+              <option value="">-- Unassigned --</option>
+              {trainers
+                .filter((t) => t.status !== 'Inactive' || String(t._dbId) === (v.assignedTrainerId || ''))
+                .map((t) => (
+                  <option key={t._dbId} value={String(t._dbId)}>
+                    {t.name}{t.specialization ? ` (${t.specialization})` : ''}
+                  </option>
+                ))}
+            </select>
+          </Field>
+        )}
         <Field label="Admission date *" error={err('admissionDate')}><Input data-error={!!err('admissionDate')} className={ring('admissionDate')} type="date" value={v.admissionDate} onChange={(e) => set('admissionDate', e.target.value)} /></Field>
         <Field label="Status"><Select options={['Active', 'Inactive']} value={v.status} onChange={(e) => set('status', e.target.value as StudentFormValues['status'])} /></Field>
       </Section>
 
       <Section title="Fees">
-        <Field label="Total course fees (₹) *" error={err('totalFees')}><Input data-error={!!err('totalFees')} className={ring('totalFees')} type="number" min={0} value={v.totalFees} onChange={(e) => set('totalFees', e.target.value)} /></Field>
+        <Field label={isPlacement ? 'Total placement fees (₹) *' : 'Total course fees (₹) *'} error={err('totalFees')}><Input data-error={!!err('totalFees')} className={ring('totalFees')} type="number" min={0} value={v.totalFees} onChange={(e) => set('totalFees', e.target.value)} /></Field>
         <Field label="Discount (₹)" error={err('discount')}><Input data-error={!!err('discount')} className={ring('discount')} type="number" min={0} value={v.discount} onChange={(e) => set('discount', e.target.value)} /></Field>
         {!isEdit && (
           <>

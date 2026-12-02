@@ -96,7 +96,7 @@ export function loadStudents(): Student[] {
 export const emptyForm = (): StudentFormValues => ({
   name: '', dob: '', gender: '', phone: '', whatsapp: '', email: '', address: '', parentName: '', parentPhone: '',
   course: '', batch: '', admissionDate: today(), totalFees: '', discount: '0', initialPayment: '0',
-  paymentMethod: 'Cash', status: 'Active', photo: '',
+  paymentMethod: 'Cash', status: 'Active', photo: '', assignedTrainerId: '', assignedTrainer: '',
 })
 
 export const studentToForm = (s: Student): StudentFormValues => ({
@@ -104,11 +104,13 @@ export const studentToForm = (s: Student): StudentFormValues => ({
   parentName: s.parentName, parentPhone: s.parentPhone, course: s.course, batch: s.batch, admissionDate: s.admissionDate,
   totalFees: String(s.totalFees), discount: String(s.discount), initialPayment: '0', paymentMethod: 'Cash',
   status: s.status, photo: s.photo ?? '',
+  assignedTrainerId: s.assignedTrainerId ? String(s.assignedTrainerId) : '',
+  assignedTrainer: s.assignedTrainer ?? '',
 })
 
 const digits = (v: string) => v.replace(/\D/g, '')
 
-export function validateStudent(v: StudentFormValues, isEdit: boolean): FormErrors {
+export function validateStudent(v: StudentFormValues, isEdit: boolean, isPlacement = false): FormErrors {
   const e: FormErrors = {}
   if (!v.name.trim()) e.name = 'Full name is required'
   else if (v.name.trim().length < 3) e.name = 'Enter at least 3 characters'
@@ -124,8 +126,10 @@ export function validateStudent(v: StudentFormValues, isEdit: boolean): FormErro
   if (!v.parentName.trim()) e.parentName = 'Parent name is required'
   if (!v.parentPhone.trim()) e.parentPhone = 'Parent contact is required'
   else if (digits(v.parentPhone).length < 10 || digits(v.parentPhone).length > 13) e.parentPhone = 'Enter a valid contact number'
-  if (!v.course) e.course = 'Select a course'
-  if (!v.batch) e.batch = 'Select a batch'
+  if (!isPlacement) {
+    if (!v.course) e.course = 'Select a course'
+    if (!v.batch) e.batch = 'Select a batch'
+  }
   if (!v.admissionDate) e.admissionDate = 'Admission date is required'
 
   const total = Number(v.totalFees), discount = Number(v.discount || 0), initial = Number(v.initialPayment || 0)
@@ -147,6 +151,12 @@ export function formToStudentFields(v: StudentFormValues) {
     parentName: v.parentName.trim(), parentPhone: v.parentPhone.trim(), course: v.course, batch: v.batch,
     admissionDate: v.admissionDate, totalFees: Number(v.totalFees), discount: Number(v.discount || 0),
     status: v.status, photo: v.photo || undefined,
+    ...(v.assignedTrainerId !== undefined
+      ? {
+          assignedTrainerId: v.assignedTrainerId ? Number(v.assignedTrainerId) : null,
+          assignedTrainer: v.assignedTrainer || '',
+        }
+      : {}),
   }
 }
 
