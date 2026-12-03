@@ -140,7 +140,7 @@ function AttendanceSheet({ title, subtitle, groupLabel, apiType }: {
               <li className="p-10 text-center text-sm text-slate-400">
                 {apiType === 'students'
                   ? 'No students enrolled on or before this date.'
-                  : 'No staff members joined on or before this date.'}
+                  : 'No employees joined on or before this date.'}
               </li>
             )}
           </ul>
@@ -164,8 +164,8 @@ export function StudentAttendance() {
 export function StaffAttendance() {
   return (
     <AttendanceSheet
-      title="Staff Attendance"
-      subtitle="Mark daily attendance for staff members"
+      title="Employee Attendance"
+      subtitle="Mark daily attendance for employees"
       apiType="staff"
     />
   )

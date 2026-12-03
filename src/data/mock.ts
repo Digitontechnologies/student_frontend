@@ -22,7 +22,9 @@ export const students: Student[] = Array.from({ length: 34 }, (_, i) => {
   }
 })
 
-export type Staff = { id: string; name: string; email: string; phone: string; role: string; department: string; salary: number; joinDate: string; status: string }
+export type StaffDocItem = { name: string; dataUrl: string }
+export type StaffWorkExp = { company: string; role: string; joiningDate: string; relievingDate: string; years?: string }
+export type Staff = { id: string; name: string; email: string; phone: string; role: string; department: string; salary: number; joinDate: string; status: string; dob?: string; gender?: string; address?: string; photo?: string; qualification?: string; institution?: string; yearOfPassing?: string; percentage?: string; experienceYears?: string; previousCompany?: string; previousRole?: string; specialization?: string; emergencyContactName?: string; emergencyContactPhone?: string; bankName?: string; bankAccountNo?: string; bankIfsc?: string; panNumber?: string; aadhaarNumber?: string; documents?: Record<string, StaffDocItem>; experiences?: StaffWorkExp[] }
 export const staff: Staff[] = Array.from({ length: 14 }, (_, i) => {
   const n = fullName()
   return {

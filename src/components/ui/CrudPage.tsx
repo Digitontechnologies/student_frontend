@@ -1,18 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Eye, Loader2, Pencil, Plus, Trash2, AlertTriangle } from 'lucide-react'
+import { Camera, Eye, Loader2, Pencil, Plus, Trash2, AlertTriangle } from 'lucide-react'
+import { Avatar } from './Avatar'
 import { Button } from './Button'
 import { DataTable, type Column, type FilterDef } from './DataTable'
 import { Field, Input, Select, Textarea } from './Field'
 import { Modal } from './Modal'
 import { PageHeader } from './PageHeader'
 import { useToast } from './Toast'
+import { fileToAvatar } from '../../lib/students'
 import { uid } from '../../lib/utils'
 import { useApi } from '../../hooks/useApi'
 
 export type FormField = {
   name: string
   label: string
-  type?: 'text' | 'number' | 'date' | 'email' | 'tel' | 'select' | 'textarea'
+  type?: 'text' | 'number' | 'date' | 'email' | 'tel' | 'select' | 'textarea' | 'photo'
   options?: string[]
   required?: boolean
   full?: boolean
@@ -31,14 +33,14 @@ export function CrudPage<T extends Row>({
   entity: string
   idPrefix: string
   initial: T[]
-  columns: Column<T>[]
+  columns: Column<T>[] | ((helpers: { view: (row: T) => void; edit: (row: T) => void }) => Column<T>[])
   fields: FormField[]
   filters?: FilterDef[]
   searchKeys: string[]
   stats?: (rows: T[]) => ReactNode
   headerExtra?: ReactNode
   rowActions?: (row: T, helpers: { update: (r: T) => void; refetch: () => void }) => ReactNode
-  viewRender?: (row: T) => ReactNode
+  viewRender?: (row: T, helpers?: { edit: (row: T) => void; close: () => void }) => ReactNode
   defaults?: Partial<T>
   onSaved?: (row: T) => T
   /** If provided, CRUD operations use the backend API at this path (e.g. '/students'). */
@@ -194,7 +196,14 @@ export function CrudPage<T extends Row>({
       />
       {stats && <div className="mb-6">{stats(rows)}</div>}
       <DataTable
-        columns={columns}
+        columns={
+          typeof columns === 'function'
+            ? columns({
+                view: (r) => setViewing(r),
+                edit: (r) => (onEditClick ? onEditClick(r, { refetch: () => apiHook?.refetch() }) : openEdit(r)),
+              })
+            : columns
+        }
         rows={rows}
         searchKeys={searchKeys}
         filters={filters}
@@ -213,7 +222,40 @@ export function CrudPage<T extends Row>({
           {fields.map((f) => (
             <div key={f.name} className={f.full || f.type === 'textarea' ? 'sm:col-span-2' : ''}>
               <Field label={f.label + (f.required ? ' *' : '')}>
-                {f.type === 'select' ? (
+                {f.type === 'photo' ? (
+                  <div className="flex items-center gap-4">
+                    <Avatar name={form.name || entity} size={56} src={form[f.name] || undefined} />
+                    <div className="flex items-center gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                        <Camera size={14} /> Upload photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          hidden
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0]
+                            if (!file) return
+                            if (!file.type.startsWith('image/')) {
+                              toast('Please choose an image file')
+                              return
+                            }
+                            try {
+                              const dataUrl = await fileToAvatar(file)
+                              handleFieldChange(f.name, dataUrl)
+                            } catch {
+                              toast('Could not process image')
+                            }
+                          }}
+                        />
+                      </label>
+                      {form[f.name] && (
+                        <Button type="button" size="sm" variant="ghost" onClick={() => handleFieldChange(f.name, '')}>
+                          Remove
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ) : f.type === 'select' ? (
                   <Select options={f.options ?? []} required={f.required} value={form[f.name] ?? ''} onChange={(e) => handleFieldChange(f.name, e.target.value)} />
                 ) : f.type === 'textarea' ? (
                   <Textarea required={f.required} value={form[f.name] ?? ''} onChange={(e) => handleFieldChange(f.name, e.target.value)} />
@@ -238,7 +280,15 @@ export function CrudPage<T extends Row>({
       </Modal>
 
       <Modal open={!!viewing} onClose={() => setViewing(null)} title={`${entity} details`} wide>
-        {viewing && viewRender?.(viewing)}
+        {viewing &&
+          viewRender?.(viewing, {
+            edit: (r) => {
+              setViewing(null)
+              if (onEditClick) onEditClick(r, { refetch: () => apiHook?.refetch() })
+              else openEdit(r)
+            },
+            close: () => setViewing(null),
+          })}
       </Modal>
 
       <Modal open={!!deleting} onClose={() => setDeleting(null)} title={`Delete ${entity}`}>

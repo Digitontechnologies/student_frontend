@@ -5,6 +5,7 @@ import { AppLayout } from './components/layout/AppLayout'
 import Login from './pages/Login'
 import PublicRegister from './pages/PublicRegister'
 import PublicInterview from './pages/PublicInterview'
+import PublicStaffRegister from './pages/PublicStaffRegister'
 import Dashboard from './pages/Dashboard'
 import Students from './pages/Students'
 import StudentProfile from './pages/StudentProfile'
@@ -14,6 +15,7 @@ import Interviews from './pages/Interviews'
 import TrainingReports from './pages/TrainingReports'
 import PlacementReports from './pages/PlacementReports'
 import Staff from './pages/Staff'
+import StaffProfile from './pages/StaffProfile'
 import Courses from './pages/Courses'
 import Batches from './pages/Batches'
 import { StudentAttendance, StaffAttendance } from './pages/Attendance'
@@ -48,6 +50,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<PublicRegister />} />
         <Route path="/interview-form" element={<PublicInterview />} />
+        <Route path="/staff-register" element={<PublicStaffRegister />} />
         <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
           <Route index element={<Dashboard />} />
           <Route path="students" element={<Students />} />
@@ -60,6 +63,7 @@ export default function App() {
           <Route path="training-reports" element={<TrainingReports />} />
           <Route path="placement-reports" element={<PlacementReports />} />
           <Route path="staff" element={<Staff />} />
+          <Route path="staff/:id" element={<StaffProfile />} />
           <Route path="courses" element={<Courses />} />
           <Route path="batches" element={<Batches />} />
           <Route path="student-attendance" element={<StudentAttendance />} />

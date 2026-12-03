@@ -28,11 +28,11 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
   {
     title: 'Academics',
     items: [
-      { to: '/staff', label: 'Staff', icon: UserCog },
+      { to: '/staff', label: 'Employees', icon: UserCog },
       { to: '/courses', label: 'Courses', icon: BookOpen },
       { to: '/batches', label: 'Batches', icon: Layers },
       { to: '/student-attendance', label: 'Student Attendance', icon: CalendarCheck },
-      { to: '/staff-attendance', label: 'Staff Attendance', icon: UserCheck },
+      { to: '/staff-attendance', label: 'Employee Attendance', icon: UserCheck },
       { to: '/examinations', label: 'Examinations', icon: ClipboardCheck },
       { to: '/certificates', label: 'Certificates', icon: Award },
     ],
