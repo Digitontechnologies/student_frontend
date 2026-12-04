@@ -45,14 +45,19 @@ export default function StaffProfile() {
     load()
   }, [id])
 
+  const matchOption = (options: string[], val?: string) => {
+    const cur = String(val ?? '')
+    return options.find((o) => o === cur) ?? options.find((o) => o.toLowerCase() === cur.toLowerCase()) ?? options[0]
+  }
+
   const openEdit = () => {
     if (!staff) return
     setForm({
       ...staff,
-      role: staff.role || roles[0],
-      department: staff.department || depts[0],
-      status: staff.status || 'Active',
-      gender: staff.gender || 'Male',
+      role: matchOption(roles, staff.role),
+      department: matchOption(depts, staff.department),
+      status: matchOption(['Active', 'On Leave', 'Inactive'], staff.status),
+      gender: matchOption(['Male', 'Female', 'Other'], staff.gender),
       salary: staff.salary ?? 0,
     })
     setModal('edit')

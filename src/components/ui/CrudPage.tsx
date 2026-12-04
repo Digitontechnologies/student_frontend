@@ -91,7 +91,11 @@ export function CrudPage<T extends Row>({
   const openEdit = (r: T) => {
     const f: Record<string, any> = { ...r }
     fields.forEach((x) => {
-      if (x.type === 'select' && !f[x.name] && x.options?.[0]) f[x.name] = x.options[0]
+      if (x.type === 'select' && x.options?.length) {
+        const cur = String(f[x.name] ?? '')
+        const matched = x.options.find((o) => o === cur) ?? x.options.find((o) => o.toLowerCase() === cur.toLowerCase())
+        f[x.name] = matched ?? x.options[0]
+      }
     })
     setForm(f); setEditing(r); setCreating(true)
   }

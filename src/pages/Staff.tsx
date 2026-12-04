@@ -278,7 +278,7 @@ export default function Staff() {
 
       <CrudPage<S>
         key={refreshKey}
-        title="Employees" subtitle="Manage instructors and administrative employees" entity="Employee" idPrefix="STF"
+        title="Employees" subtitle="Manage trainers and administrative employees" entity="Employee" idPrefix="STF"
         initial={[]} searchKeys={['name', 'id', 'email', 'role']}
         defaults={{ joinDate: today(), status: 'Active', gender: 'Male' }}
         apiPath="/staff"

@@ -115,7 +115,7 @@ export default function StudentProfile() {
                   ['Original Lead', s.leadId || '—'],
                 ]
               : [
-                  ['Course', s.course], ['Duration', course?.duration ?? '—'], ['Instructor', course?.instructor ?? '—'],
+                  ['Course', s.course], ['Duration', course?.duration ?? '—'], ['Trainer', course?.instructor ?? '—'],
                   ['Batch', s.batch], ['Timing', batch?.timing ?? '—'], ['Admission date', fmtDate(s.admissionDate)],
                   ['Original Lead', s.leadId || '—'],
                 ]
